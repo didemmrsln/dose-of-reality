@@ -51,7 +51,9 @@ yuzden `WTINT2YR` ve tum mulakat katilimcilari dogru paydaydi. 2021-2023'te
 
 - Agirlik: **Dietary Day 1 agirligi (`WTDRD1`)** - telefon yanitsizligini ve
   haftanin gununu duzeltir. `WTINT2YR` kullanilmaz.
-- Payda: telefon mulakatini tamamlamayanlarin supplement verisi YOKTUR.
+- Payda: DSQTOT_L'de DSDCOUNT dolu olanlar (n=6.754; CDC ile ayni). DSQTOT_L'de 8.860
+  satir var ama 2.106'sinda DSDCOUNT bos = supplement verisi yok. Telefon mulakatini
+  tamamlamayanlarin supplement verisi YOKTUR.
   Bunlar "kullanmiyor" degil "veri yok"tur ve kullanim oraninin paydasindan
   cikarilir.
 - Uygulama: `int_demo_all_cycles.supplement_weight` ve `has_supplement_data`.

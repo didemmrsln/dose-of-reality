@@ -60,9 +60,9 @@ with unified as (
            days_used_30d, '2021-2023' as cycle, 'current' as id_system
     from {{ ref('stg_dsqids_l') }}
     -- DSQIDS_L supplement + antacid kayitlarini birlikte tasir (DSDANTA).
-    -- Yalnizca supplement sayilir: ilacla birlikte raporlanan antacid'ler
-    -- (DSDANTA=2, ~909 kayit) ve supplement ile raporlananlar (=1) cikarilir.
-    where antacid_flag = 0
+    -- Supplement kayitlarinda DSDANTA BOSTUR (NULL); antacid: 1 = supplement ile,
+    -- 2 = ilacla birlikte raporlanan (~909 kayit). Yalnizca supplement sayilir.
+    where antacid_flag is null or antacid_flag = 0
 
 ),
 

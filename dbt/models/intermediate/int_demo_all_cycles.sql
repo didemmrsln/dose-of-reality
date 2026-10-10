@@ -17,7 +17,8 @@
 -- diyet mulakatinda toplandi (CDC Data Brief 561). CDC bu cycle icin Dietary
 -- Day 1 agirligi (WTDRD1, DSQTOT_L) kullanir; telefonu tamamlamayanlarin
 -- supplement verisi YOKTUR -> has_supplement_data = false, kullanim paydasindan
--- cikarilir ("kullanmiyor" sayilmaz).
+-- cikarilir ("kullanmiyor" sayilmaz). Veri varligi = DSQTOT_L'de DSDCOUNT dolu
+-- (kullanmayanlarda DSDCOUNT ~0 = 5.4e-79, SAS sifiri; veri olmayanlarda NULL).
 
 select seqn, age_years, gender_code, gender, ethnicity_code_v1, ethnicity_v1,
        ethnicity_code_v3, ethnicity_v3, interview_weight, exam_weight,
@@ -147,6 +148,6 @@ select d.seqn, d.age_years, d.gender_code, d.gender, d.ethnicity_code_v1, d.ethn
        coalesce(t.dietary_weight, d.interview_weight) * (2.0 / 23.2) as combined_interview_weight,
        d.exam_weight * (2.0 / 23.2) as combined_exam_weight,
        t.dietary_weight as supplement_weight,
-       (t.seqn is not null and t.dietary_weight > 0) as has_supplement_data
+       (t.seqn is not null and t.total_supplements_used is not null and t.dietary_weight > 0) as has_supplement_data
 from {{ ref('stg_demo_l') }} as d
 left join {{ ref('stg_dsqtot_l') }} as t on d.seqn = t.seqn
