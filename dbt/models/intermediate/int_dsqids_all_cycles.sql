@@ -59,6 +59,10 @@ with unified as (
     select seqn, cast(product_id as string) as product_id, product_name,
            days_used_30d, '2021-2023' as cycle, 'current' as id_system
     from {{ ref('stg_dsqids_l') }}
+    -- DSQIDS_L supplement + antacid kayitlarini birlikte tasir (DSDANTA).
+    -- Yalnizca supplement sayilir: ilacla birlikte raporlanan antacid'ler
+    -- (DSDANTA=2, ~909 kayit) ve supplement ile raporlananlar (=1) cikarilir.
+    where antacid_flag = 0
 
 ),
 

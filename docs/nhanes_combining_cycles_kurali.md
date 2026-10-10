@@ -41,3 +41,21 @@ combined_exam_weight sutunlari).
 combined_* agirliklari sadece "tum 2011-2023'u tek bir kesit gibi
 ozetlemek" icin kullanilir. Trend analizinde (cycle'lar arasi
 karsilastirma), her cycle'in KENDI orijinal agirligi kullanilmalidir.
+
+## 2021-2023 Supplement Verisi: Farkli Agirlik ve Payda (DUZELTME)
+
+1999-2020 cycle'larinda supplement sorulari hane mulakatinin parcasiydi, bu
+yuzden `WTINT2YR` ve tum mulakat katilimcilari dogru paydaydi. 2021-2023'te
+(CDC Data Brief 561) 30 gunluk supplement verisi COVID nedeniyle MEC sonrasi
+**telefon diyet mulakatinda** toplandi. Sonuclar:
+
+- Agirlik: **Dietary Day 1 agirligi (`WTDRD1`)** - telefon yanitsizligini ve
+  haftanin gununu duzeltir. `WTINT2YR` kullanilmaz.
+- Payda: telefon mulakatini tamamlamayanlarin supplement verisi YOKTUR.
+  Bunlar "kullanmiyor" degil "veri yok"tur ve kullanim oraninin paydasindan
+  cikarilir.
+- Uygulama: `int_demo_all_cycles.supplement_weight` ve `has_supplement_data`.
+  Eski cycle'larda `supplement_weight = interview_weight`, `has_supplement_data = true`.
+- Eski (hatali) hesap: 4.017 / 11.933 = %33,7 (agirlikli %34,3). CDC'nin
+  yetiskin (>=20 yas) tahmini %60,2. Karsilastirma icin
+  `mart_usage_trend_weighted.kullanim_yuzdesi_agirlikli_20plus`.

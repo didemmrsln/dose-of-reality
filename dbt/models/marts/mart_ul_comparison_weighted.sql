@@ -1,6 +1,6 @@
 {{ config(materialized='table') }}
 
--- Kisi + ingredient bazinda UL asimi, hem HAM hem AGIRLIKLI (interview_weight)
+-- Kisi + ingredient bazinda UL asimi, hem HAM hem AGIRLIKLI (2021-2023: WTDRD1 dietary_weight; telefon diyet mulakati)
 
 with base as (
     select
@@ -29,14 +29,14 @@ aggregated as (
 with_exceeds as (
     select
         a.*,
-        demo.interview_weight,
+        tot.dietary_weight as interview_weight,
         case
             when has_ul_defined and total_quantity_mcg > ul_value_mcg then true
             when has_ul_defined then false
             else null
         end as exceeds_ul
     from aggregated a
-    left join {{ ref('stg_demo_l') }} demo on a.seqn = demo.seqn
+    inner join {{ ref('stg_dsqtot_l') }} tot on a.seqn = tot.seqn and tot.dietary_weight > 0
 )
 
 select

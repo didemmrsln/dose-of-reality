@@ -39,7 +39,7 @@ combined as (
             else '65+'
         end as age_group,
         d.ethnicity_v1,
-        d.interview_weight
+        d.supplement_weight
     from overlap_flag o
     left join exceeds_flag e
         on o.cycle = e.cycle and o.seqn = e.seqn and o.ingredient_name = e.ingredient_name
@@ -61,10 +61,10 @@ select
     countif(has_overlap and exceeds_ul) as n_cakismali_asim,
     countif(not has_overlap and exceeds_ul) as n_tek_urun_asim,
 
-    round(sum(case when has_overlap then interview_weight else 0 end) / sum(interview_weight) * 100, 1) as cakisma_yuzdesi,
-    round(sum(case when exceeds_ul then interview_weight else 0 end) / sum(interview_weight) * 100, 1) as asim_yuzdesi,
-    round(sum(case when has_overlap and exceeds_ul then interview_weight else 0 end) / sum(interview_weight) * 100, 1) as cakismali_asim_yuzdesi,
-    round(sum(case when not has_overlap and exceeds_ul then interview_weight else 0 end) / sum(interview_weight) * 100, 1) as tek_urun_asim_yuzdesi
+    round(sum(case when has_overlap then supplement_weight else 0 end) / sum(supplement_weight) * 100, 1) as cakisma_yuzdesi,
+    round(sum(case when exceeds_ul then supplement_weight else 0 end) / sum(supplement_weight) * 100, 1) as asim_yuzdesi,
+    round(sum(case when has_overlap and exceeds_ul then supplement_weight else 0 end) / sum(supplement_weight) * 100, 1) as cakismali_asim_yuzdesi,
+    round(sum(case when not has_overlap and exceeds_ul then supplement_weight else 0 end) / sum(supplement_weight) * 100, 1) as tek_urun_asim_yuzdesi
 
 from combined
 group by cycle, ingredient_name, gender, age_group, ethnicity_v1
