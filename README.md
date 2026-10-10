@@ -11,7 +11,7 @@ official Tolerable Upper Intake Level (UL).
 
 ## Data
 
-- NHANES Dietary Supplement Use Data (CDC, public domain) — 46,388
+- NHANES Dietary Supplement Use Data (CDC, public domain) — 46,102
   person-cycle observations across 10 survey cycles, 1999–2023
   ([source](https://wwwn.cdc.gov/nchs/nhanes/search/default.aspx?Component=Dietary))
 - NHANES Supplement Product/Ingredient Reference Tables (DSPI/DSII/DSBI)
@@ -35,18 +35,46 @@ official Tolerable Upper Intake Level (UL).
 
 ## Key Findings
 
-- 64.2% of UL exceedance cases stem from ingredient overlap rather
-  than single-product dosage (t=21.37, p<0.0001)
+- About 64% of UL exceedance cases stem from ingredient overlap rather
+  than single-product dosage (t=21.54, p<0.0001)
 - The gender gap in overlap and exceedance has held structurally
   stable for 24 years and survives official survey weighting
-  (t=−13.76, p<0.0001)
+  (t=−14.02, p<0.0001)
 - Age is the strongest demographic factor — risk rises monotonically
-  with age (F=584.79, p<0.0001)
-- The Non-Hispanic Black exceedance rate overtook Non-Hispanic White
-  in 2021–2023, reversing a hierarchy that had held since 1999
-- The pandemic pushed overall usage 20.9 points below its pre-pandemic
-  trend projection — while overlap and exceedance kept rising among
-  the users who remained
+  with age (F=586.52, p<0.0001)
+- The Non-Hispanic Black exceedance rate edged ahead of Non-Hispanic
+  White in 2021–2023 (13.8% vs 13.3%), reversing a hierarchy that had
+  held for most of the period — a small gap, worth monitoring
+- Overall supplement use in 2021–2023 is 54.0% (60.2% among adults 20+,
+  matching CDC/JAMA Network Open), only 1.2 points below the
+  pre-2021 trend projection. An earlier version of this analysis showed
+  a 20.9-point collapse; that was a denominator and weighting error, found
+  and fixed (see below). Overlap and exceedance for zinc and vitamin D
+  nonetheless rose faster than trend
+
+## Correction: the 2021–2023 usage rate
+
+An earlier version reported 34.3% supplement use in 2021–2023 and a
+20.9-point pandemic "collapse". Cross-checking against CDC Data Brief 561
+and JAMA Network Open (60.2% among adults) exposed a pipeline error:
+
+- **Denominator.** In 1999–2020 the supplement questions were part of the
+  in-home interview. In 2021–2023 they were asked in a telephone dietary
+  interview, so only 6,754 of 11,933 participants have supplement data. The
+  rest were counted as non-users.
+- **Weight.** CDC specifies the Dietary Day 1 weight (`WTDRD1`) for this
+  cycle, not the interview weight.
+- **Antacids.** `DSQIDS_L` also records antacids; they are now excluded.
+
+| 2021–2023 | Before | After |
+|---|---|---|
+| People in the usage denominator | 11,933 | 6,754 |
+| Supplement users | 4,017 | 3,762 |
+| Weighted usage, all ages | 34.3% | 54.0% |
+| Weighted usage, adults 20+ | — | 60.2% (CDC: 60.2%) |
+| Pandemic gap vs pre-2021 trend | −20.9 pts | −1.2 pts |
+
+Details: [`docs/nhanes_combining_cycles_kurali.md`](./docs/nhanes_combining_cycles_kurali.md).
 
 ## Full Write-Up
 
