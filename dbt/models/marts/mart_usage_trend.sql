@@ -1,6 +1,8 @@
 {{ config(materialized='table') }}
 
 -- Cycle bazinda genel supplement kullanim trendi.
+-- Payda: supplement verisi OLAN kisiler (has_supplement_data; 2021-2023'te
+-- telefon diyet mulakatini tamamlayanlar). Agirliksiz/ham sayim.
 -- DSII/DSPI join'i GEREKTIRMEZ - sadece DSQIDS + DEMO uzerinden.
 
 with usage_per_person as (
@@ -10,14 +12,15 @@ with usage_per_person as (
         d.cycle,
         d.gender,
         d.ethnicity_v1,
-        d.combined_interview_weight,
         count(distinct i.raw_product_id) as n_products_used
 
     from {{ ref('int_demo_all_cycles') }} as d
     left join {{ ref('int_dsqids_all_cycles') }} as i
         on d.seqn = i.seqn and d.cycle = i.cycle
 
-    group by d.seqn, d.cycle, d.gender, d.ethnicity_v1, d.combined_interview_weight
+    where d.has_supplement_data
+
+    group by d.seqn, d.cycle, d.gender, d.ethnicity_v1
 
 )
 

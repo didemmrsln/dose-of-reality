@@ -30,7 +30,7 @@ combined as (
             when e.has_ul_defined then false
             else null
         end as exceeds_ul,
-        d.interview_weight
+        d.supplement_weight
 
     from overlap_flag o
     left join exceeds_flag e
@@ -51,13 +51,13 @@ select
     countif(not has_overlap and exceeds_ul) as sadece_asim_kisi,
 
     round(
-        sum(case when has_overlap and exceeds_ul then interview_weight else 0 end)
-        / sum(interview_weight) * 100, 1
+        sum(case when has_overlap and exceeds_ul then supplement_weight else 0 end)
+        / sum(supplement_weight) * 100, 1
     ) as cakismali_asim_yuzdesi_agirlikli,
 
     round(
-        sum(case when not has_overlap and exceeds_ul then interview_weight else 0 end)
-        / sum(interview_weight) * 100, 1
+        sum(case when not has_overlap and exceeds_ul then supplement_weight else 0 end)
+        / sum(supplement_weight) * 100, 1
     ) as tek_urun_asim_yuzdesi_agirlikli
 
 from combined

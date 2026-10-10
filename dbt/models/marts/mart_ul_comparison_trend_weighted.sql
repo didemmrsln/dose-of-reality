@@ -13,7 +13,7 @@ with aggregated as (
 with_exceeds as (
     select
         a.*,
-        d.interview_weight,
+        d.supplement_weight,
         case
             when has_ul_defined and total_quantity_mcg > ul_value_mcg then true
             when has_ul_defined then false
@@ -29,8 +29,8 @@ select
     ingredient_name,
     category,
     round(
-        sum(case when exceeds_ul then interview_weight else 0 end)
-        / sum(interview_weight) * 100, 1
+        sum(case when exceeds_ul then supplement_weight else 0 end)
+        / sum(supplement_weight) * 100, 1
     ) as asim_yuzdesi_agirlikli
 
 from with_exceeds

@@ -1,8 +1,9 @@
 {{ config(materialized='table') }}
 
--- Kisi-ingredient bazinda cakisma tespiti, AGIRLIKLI (interview_weight).
--- NHANES kurali: supplement anketi hane halki mulakatinin parcasi,
--- bu yuzden interview_weight (WTINT2YR) kullanilir.
+-- Kisi-ingredient bazinda cakisma tespiti, AGIRLIKLI (2021-2023).
+-- 2021-2023'te supplement verisi telefon diyet mulakatinda toplandi
+-- (CDC Data Brief 561) -> Dietary Day 1 agirligi (WTDRD1) kullanilir,
+-- WTINT2YR degil. Kolon adi interview_weight eski tuketiciler icin korundu.
 
 with base as (
     select
@@ -10,9 +11,9 @@ with base as (
         ing.ingredient_name,
         ing.category,
         ing.product_id,
-        demo.interview_weight
+        tot.dietary_weight as interview_weight
     from {{ ref('int_supplement_ingredients') }} ing
-    left join {{ ref('stg_demo_l') }} demo on ing.seqn = demo.seqn
+    inner join {{ ref('stg_dsqtot_l') }} tot on ing.seqn = tot.seqn and tot.dietary_weight > 0
 ),
 
 overlap_flag as (
