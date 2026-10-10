@@ -3,8 +3,9 @@
 ## Durum
 
 Dashboard icin olusturulan mart_dashboard_ingredient tablosunda
-(cycle x ingredient x cinsiyet x yas x etnik koken kirilimi, 1,499 satir),
-439 satirda (%29.3) kisi sayisi 20'nin altinda.
+(cycle x ingredient x cinsiyet x yas x etnik koken kirilimi, 2,997 satir),
+936 satirda (%31.2) kisi sayisi 20'nin altinda.
+(2021-2023 duzeltmesi ve 10 cycle'in tamami dahil edildikten sonra yeniden sayildi.)
 
 ## Tasarim Karari
 
