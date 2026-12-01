@@ -1,0 +1,518 @@
+<title>Dose of Reality Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: white clinical sheet, one long scroll story; hero with helix, stepper, hero bubble chart, then supporting views.
+   Colour: ink, signal red, bronze, gold on white. Type: Fraunces display, DM Sans body, Plex Mono for data. */
+:root{
+  --bg:#ffffff; --paper:#faf7f2; --ink:#17120f; --muted:#6b625b; --line:#e9e2d8;
+  --red:#b3202a; --bronze:#9a6b3c; --gold:#c9a227; --slate:#5e6b73; --sand:#d9d2c8;
+  --display:"Fraunces",Georgia,serif; --body:"DM Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;margin:0;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 12px}
+.wrap{max-width:1120px;margin:0 auto;position:relative;z-index:1}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5.6vw,4rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0 0 .8em;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze)}
+section{padding-block:56px 8px}
+#method a{color:var(--bronze);text-decoration:underline;text-underline-offset:2px}
+/* hero */
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:center;padding-block:48px 8px}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:18px}
+.hero svg{width:100%;height:auto;max-height:420px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 18px;margin-top:28px}
+.kpis .kpi{grid-column:span 2}
+.kpis .kpi:nth-child(4){grid-column:2 / span 2}
+.kpis .kpi:nth-child(5){grid-column:4 / span 2}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpis .kpi,.kpis .kpi:nth-child(4),.kpis .kpi:nth-child(5){grid-column:span 1}.kpis .kpi:last-child{grid-column:span 2}}
+.kpi{border-top:3px solid var(--gold);padding:12px 0 0}
+.kpi:nth-child(2){border-color:var(--bronze)} .kpi:nth-child(3){border-color:var(--ink)} .kpi:nth-child(4){border-color:var(--red)}
+.kpi b{display:block;font-family:var(--display);font-size:2.6rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.kpi u{text-decoration:none;font-weight:700;color:var(--ink)}
+.kpi span{display:block;font-size:.82rem;color:var(--muted);margin-top:6px}
+.note{font-size:.8rem;color:var(--muted);border-left:3px solid var(--gold);padding:6px 12px;background:var(--paper);max-width:none}
+/* stepper */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 0}
+.steps button{font:500 .85rem var(--body);padding:9px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:999px}
+.steps button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps button:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.stepbody{background:var(--paper);padding:26px;margin-top:12px;min-height:190px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.stepbody ul{margin:0;padding-left:1.1em} .stepbody li{margin-bottom:.4em}
+.stepbody .big{font-family:var(--display);font-size:1.5rem;line-height:1.25}
+.pill{display:inline-block;font:500 .74rem var(--mono);padding:3px 9px;border:1px solid var(--sand);border-radius:999px;margin:0 6px 6px 0;background:#fff}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;margin:20px 0 10px}
+.ctl{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ctl label,.ctl .lab{font:500 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+select{font:500 .9rem var(--body);padding:8px 10px;border:1px solid var(--sand);background:#fff;color:var(--ink);border-radius:4px;max-width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:0}
+.seg button{font:500 .85rem var(--body);padding:8px 14px;border:1px solid var(--sand);background:#fff;color:var(--ink);cursor:pointer;margin-left:-1px}
+.seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}.seg button:last-child{border-radius:0 4px 4px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);position:relative}
+.chip{font:500 .8rem var(--body);padding:6px 12px;border:1px solid var(--sand);background:#fff;border-radius:999px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+.btn{font:700 .9rem var(--body);padding:10px 20px;border:0;background:var(--red);color:#fff;cursor:pointer;border-radius:999px;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--sand);font-weight:500}
+/* chart */
+.stage{border:1px solid var(--line);padding:10px;position:relative;background:#fff;margin-top:6px}
+.stage svg{display:block;width:100%;height:auto}
+.axis text{font:400 11px var(--mono);fill:var(--muted)}
+.axtitle{font:500 11px var(--mono);fill:var(--ink);letter-spacing:.06em;text-transform:uppercase}
+.bub{cursor:pointer}
+.bub text{font:700 12px var(--body);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:8px 11px;font-size:.8rem;line-height:1.4;max-width:240px;opacity:0;transition:opacity .12s;z-index:5}
+.timeline{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.timeline input[type=range]{flex:1 1 260px;accent-color:var(--red);min-width:0}
+.ticks{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:2px}
+.ticks button{font:400 .66rem var(--mono);padding:4px 0;border:0;background:none;color:var(--muted);cursor:pointer;border-top:2px solid var(--line)}
+.ticks button.on{color:var(--ink);border-color:var(--red);font-weight:500}
+.readout{display:grid;gap:10px;margin-top:16px;grid-template-columns:repeat(3,1fr)}
+.readout.c1{grid-template-columns:1fr}.readout.c2{grid-template-columns:repeat(2,1fr)}.readout.c3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){.readout.c3{grid-template-columns:repeat(2,1fr)}}
+.ro{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.85rem;cursor:pointer;background:#fff}
+.ro .nm{display:flex;align-items:center;font-weight:600}
+.ro .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:700;line-height:1.1}
+.ro .dl{font-size:.75rem;color:var(--muted)}
+.ro i{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;flex:none}
+.ro.sel{background:var(--paper);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:20px}
+.cols>*{min-width:0}
+#who .cols{align-items:stretch}#who .cols>div{display:flex;flex-direction:column}#who .cols>div>p:last-child{margin-top:auto;padding-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font:500 .66rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:6px 3px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{font:400 .78rem var(--mono);text-align:center;padding:9px 3px;border:2px solid #fff;min-width:46px}
+td:first-child{font:600 .85rem var(--body);padding-right:12px;white-space:nowrap}
+.finds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+@media(max-width:900px){.finds{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.finds{grid-template-columns:1fr}}
+.find{border:1px solid var(--line);border-top:4px solid var(--c);padding:18px;min-width:0}
+.find .tag{font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.find .tag i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.find h3{margin-bottom:8px}
+.find.wide{grid-column:1/-1;background:var(--paper)}.find.wide p{font-size:1rem;max-width:90ch}
+.find p{font-size:.92rem;margin-bottom:10px}
+.find small{display:block;color:var(--muted);font:400 .74rem var(--mono);line-height:1.5}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+footer p{max-width:90ch}
+@media(max-width:760px){.hero,.stepbody,.cols{grid-template-columns:1fr}.hero svg{max-height:200px}.stepbody{padding:18px}}
+
+.howto>summary{cursor:pointer;font-weight:700;list-style:none;padding:10px 14px;border:1px solid var(--line);background:#fff}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary::before{content:"▸ ";color:var(--red)}
+.howto[open]>summary::before{content:"▾ "}
+.howto>summary span{font-weight:400;color:var(--slate);font-size:.88em}
+.funnel{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:4px}
+.fcap{font-size:.85em;color:var(--slate);margin-top:6px;text-align:center}
+.fbar{color:#fff;padding:8px 12px;text-align:center;border-radius:3px;min-width:210px;max-width:100%;box-sizing:border-box;line-height:1.3}
+.fbar b{display:block}.fbar span{display:block;font-size:.82em;opacity:.92}
+.fsvg{width:100%;min-width:760px;height:auto;display:block}.fh{font:700 15px 'DM Sans',sans-serif;fill:var(--ink)}.fs{font:12px 'DM Sans',sans-serif;fill:var(--slate)}.ft{font:14px 'DM Sans',sans-serif;fill:var(--ink)}.fa{font:12.5px 'DM Sans',sans-serif;fill:var(--slate)}.far{stroke:var(--slate);fill:none;stroke-width:1.5}
+.notes3{margin-top:12px}.notes3 .note{margin:6px 0}.notes3 b:first-child{color:var(--ink)}.notes3 p:first-child b{color:var(--red);text-decoration:underline;text-decoration-thickness:2px}
+.hleg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:10px}.hbar{display:inline-block;width:140px;height:12px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(201,162,39,.07),rgba(201,162,39,.57))}.hpk{display:inline-block;width:14px;height:12px;background:#b3202a}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">NHANES 1999–2023 · U.S. adults 20+</div>
+    <h1>Dose of Reality</h1>
+    <p class="lede">When people take several supplements at once, the same ingredient can appear in more than one product. This dashboard follows how often that overlap happens, and how often the daily label dose adds up past the Tolerable Upper Intake Level (UL), across 24 years and 63,537 U.S. adults (30,847 of them vitamin or mineral users).</p>
+  </div>
+  <svg id="hero-helix" viewBox="0 0 220 380" aria-hidden="true"></svg>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>60.2%</b><span><u>of all U.S. adults</u> used any dietary supplement, 2021–23 (52.0% in 1999–2002)</span></div>
+  <div class="kpi"><b>56.2%</b><span><u>of all adults</u> used a vitamin or mineral product: the base for everything below (49.4% in 1999–2002)</span></div>
+  <div class="kpi"><b>56.9%</b><span><u>of vitamin/mineral users</u> take two or more such products (48.5% in 1999–2002)</span></div>
+  <div class="kpi"><b>40.5%</b><span><u>of vitamin/mineral users</u> have the same ingredient in two or more products</span></div>
+  <div class="kpi"><b>31.7%</b><span><u>of vitamin/mineral users</u> reach a daily label dose above a UL for one of the five ingredients</span></div>
+</div>
+<details class="howto" style="margin-top:18px">
+<summary>How the numbers connect <span>(2021–23 · adults 20+ · survey-weighted)</span></summary>
+<div class="note" style="margin-top:10px"><div style="overflow-x:auto"><svg class="fsvg" viewBox="0 0 1080 390" role="img" aria-label="Funnel from all adults to adults above a UL"><text x="380" y="22" text-anchor="middle" class="fh">% of all adults</text><text x="640" y="22" text-anchor="middle" class="fh">% of vitamin/mineral users</text><text x="640" y="40" text-anchor="middle" class="fs">n = 2,929 adults, 2021–23</text><text x="0" y="87.0" class="ft"><tspan font-weight="700">1 ·</tspan> Use any dietary supplement</text><polygon points="265.0,52 495.0,52 487.4,112 272.6,112" fill="var(--slate)"/><text x="380" y="88.0" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">60.2%</text><path d="M749.0 82.0 h14 m-5 -4 l5 4 l-5 4" class="far"/><text x="771.0" y="86.0" class="fa">survey question, last 30 days</text><text x="0" y="153.0" class="ft"><tspan font-weight="700">2 ·</tspan> Use a vitamin or mineral product</text><polygon points="272.6,118 487.4,118 441.1,178 318.9,178" fill="var(--slate)"/><text x="380" y="154.0" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">56.2%</text><polygon points="545.0,118 735.0,118 694.1,178 585.9,178" fill="var(--slate)"/><text x="640" y="154.0" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">100%</text><path d="M749.0 148.0 h14 m-5 -4 l5 4 l-5 4" class="far"/><text x="771.0" y="152.0" class="fa">56.2 ÷ 60.2 = 93% of step 1</text><text x="0" y="219.0" class="ft"><tspan font-weight="700">3 ·</tspan> Take two or more such products</text><polygon points="318.9,184 441.1,184 423.6,244 336.4,244" fill="var(--bronze)"/><text x="380" y="220.0" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">32.0%</text><polygon points="585.9,184 694.1,184 678.5,244 601.5,244" fill="var(--bronze)"/><text x="640" y="220.0" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">56.9%</text><path d="M749.0 214.0 h14 m-5 -4 l5 4 l-5 4" class="far"/><text x="771.0" y="218.0" class="fa">56.9% of users × 0.562</text><text x="0" y="285.0" class="ft"><tspan font-weight="700">4 ·</tspan> …sharing an ingredient (overlap)</text><polygon points="336.4,250 423.6,250 414.0,310 346.0,310" fill="var(--gold)"/><text x="380" y="286.0" text-anchor="middle" font-size="17" font-weight="700" fill="#17120f">22.8%</text><polygon points="601.5,250 678.5,250 670.1,310 609.9,310" fill="var(--gold)"/><text x="640" y="286.0" text-anchor="middle" font-size="17" font-weight="700" fill="#17120f">40.5%</text><path d="M749.0 280.0 h14 m-5 -4 l5 4 l-5 4" class="far"/><text x="771.0" y="284.0" class="fa">40.5% of users × 0.562 · 71% of step 3</text><text x="0" y="351.0" class="ft"><tspan font-weight="700">5 ·</tspan> Above a UL, one of five ingredients</text><polygon points="346.0,316 414.0,316 407.2,376 352.8,376" fill="var(--red)"/><text x="380" y="352.0" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">17.8%</text><polygon points="609.9,316 670.1,316 664.1,376 615.9,376" fill="var(--red)"/><text x="640" y="352.0" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">31.7%</text><path d="M749.0 346.0 h14 m-5 -4 l5 4 l-5 4" class="far"/><text x="771.0" y="350.0" class="fa">31.7% of users × 0.562</text></svg></div></div></details>
+<div class="notes3">
+<p class="note"><b>NOT HEALTH ADVICE.</b> This analysis only compares daily label dose with UL tables. It describes behaviour and trends in a survey population.</p>
+<p class="note"><b>Adults 20+.</b> Adults 20+ are used so the figures are comparable with published JAMA and CDC estimates. Sample: 63,537 adults across ten survey blocks (1999–2023); 30,847 of them used at least one vitamin or mineral product, the base of the overlap and exceedance analysis. Steps 3–5 are shares of vitamin/mineral users, converted to all adults by × 0.562.</p>
+<p class="note"><b>Exceedance is not a subset of overlap.</b> It can come from a single product. In 2021–23, 11.2% of single-product users exceed a UL, against 45.9% of multi-product users without overlap and 47.6% with overlap.</p>
+<p class="note"><b>Why these five ingredients.</b> 98% of adults who are above any UL exceed it for at least one of the five (91–97% in earlier cycles). The five were chosen by this exceedance gate, so the share is high by construction and describes these five only.</p>
+</div>
+
+<section id="story">
+  <div class="eyebrow">The story, step by step</div>
+  <h2>From a personal question to a 24-year trend</h2>
+  <div class="steps" role="tablist" id="steps"></div>
+  <div class="stepbody" id="stepbody"></div>
+</section>
+
+<section id="overall">
+  <div class="eyebrow">All adults at a glance</div>
+  <h2>The big picture first</h2>
+  <p style="margin-top:10px;color:var(--muted)">Switch lines on and off. Then follow the animation below to see which ingredients and which groups drive these lines.</p>
+  <div class="controls"><div class="ctl"><span class="lab">Base</span><div class="seg" id="baseseg"><button data-b="all" aria-pressed="true">All adults</button><button data-b="users" aria-pressed="false">Vitamin/mineral users</button></div></div></div>
+  <div class="legend" id="lineleg"></div>
+  <div class="stage"><svg id="lsvg" viewBox="0 0 900 340" role="img" aria-label="Line chart of overall supplement trends"></svg><div class="tip" id="tip2"></div></div>
+  <details class="howto" style="margin-top:14px">
+<summary>Statistical check <span>(design-based linear trend over ten blocks)</span></summary>
+<div class="note" style="margin-top:10px"><ul style="margin:0 0 0 18px;padding:0">
+<li><b>Trend per decade:</b> any supplement use +3.8 points, vitamin/mineral use +2.8, two or more products +3.7, UL exceedance +2.5. All four rose significantly (p &lt; 0.0001).</li>
+<li><b>Overlap among users:</b> no significant trend (about 0.3 points per decade, p = 0.66); it stays between 34% and 41%. Overlap did not become more common.</li>
+<li><b>What drives exceedance:</b> the number of products. In 2021–23, 11.2% of single-product users exceed a UL, against 45.9% of multi-product users without overlap and 47.6% with overlap.</li>
+<li><b>Reading:</b> overlap adds only a little on top of having several products; that small difference was not tested.</li>
+</ul></div></details>
+</section>
+
+<section id="bubbles">
+  <div class="eyebrow">Trend explorer</div>
+  <h2>Press play and watch 24 years move</h2>
+  <p style="margin-top:10px;color:var(--muted)">Each bubble is an ingredient or a group of adults. It moves as the survey cycle changes. Choose who the bubbles are and which metric to follow, press play, drag the slider, or hover a bubble for its numbers. Bubbles in the group views are sized by how many adults the point rests on.</p>
+  <div class="controls">
+    <div class="ctl"><span class="lab">Bubbles</span>
+      <div class="seg" id="viewseg">
+        <button data-v="ing" aria-pressed="true">Ingredients</button><button data-v="sex" aria-pressed="false">Sex</button><button data-v="age" aria-pressed="false">Age</button><button data-v="eth" aria-pressed="false">Ethnicity</button>
+      </div></div>
+    <div class="ctl"><span class="lab">Focus metric</span>
+      <div class="seg" id="metseg">
+        <button data-m="ov" aria-pressed="true">Multi-product overlap</button><button data-m="ex" aria-pressed="false">UL exceedance</button>
+      </div></div>
+    <div class="ctl"><span class="lab">Trails</span><button class="chip" id="trail" aria-pressed="true">Show paths</button></div>
+  </div>
+  <div class="stage" id="stage"><svg id="bsvg" viewBox="0 0 900 540" role="img" aria-label="Animated bubble chart of overlap and UL exceedance across survey cycles"></svg><div class="tip" id="tip"></div></div>
+  <div class="timeline">
+    <button class="btn" id="play" aria-label="Play animation"><span id="playicon">▶</span> <span id="playtxt">Play</span></button>
+    <input type="range" id="slider" min="0" max="9" step="0.01" value="9" aria-label="Survey cycle">
+    <div class="ctl"><label for="spd">Speed</label><select id="spd"><option value="0.5">Slow</option><option value="0.9" selected>Normal</option><option value="1.6">Fast</option></select></div>
+  </div>
+  <div class="ticks" id="ticks"></div>
+  <div class="readout" id="readout"></div>
+  <p class="note" style="margin-top:16px" id="bnote"></p>
+</section>
+
+<section id="findings">
+  <div class="eyebrow">What the trends show</div>
+  <h2>Six things to take away</h2>
+  <div class="finds">
+    <div class="find wide" style="--c:var(--red)"><div class="tag"><i></i>Across ingredients</div><h3>More products, higher exceedance</h3><p>One vitamin or mineral product brings about 1 in 9 of its users above a UL. Among users of several products it is nearly 1 in 2, with or without a repeated ingredient. Overlap is the norm among multi-product users (71%), but in this sample it does not show a higher exceedance rate than several products without overlap (not formally tested): the overlap group takes more products on average (3.5 vs 2.5) and still has about the same rate. One product can still be enough: 15% of all users above a UL take only one.</p><small>2021–23, share of users above a UL within each group: one product 11.2% · several, no overlap 45.9% · several, with overlap 47.6%. Group sizes (weighted share, people): 43.1% (1,120) · 16.4% (506) · 40.5% (1,303). Each percentage is within its own group; the groups do not add up.</small></div>
+    <div class="find" style="--c:var(--gold)"><div class="tag"><i></i>Vitamin D</div><h3>The biggest change of all five</h3><p>Almost nobody exceeded the UL in 1999–2002. Today one in six users does, and overlap between products has more than doubled.</p><small>Exceedance 0.0% → 16.5% · overlap 14.2% → 31.5%. Adult UL 100 mcg.</small></div>
+    <div class="find" style="--c:var(--red)"><div class="tag"><i></i>Iron</div><h3>The ingredient where one product is often enough</h3><p>Iron exceedance doubled and peaked in 2017–20. Most of it comes from a single product, not from overlap.</p><small>Exceedance 8.3% → 17.6% (peak 19.6%). In 2021–23, 12.2% exceed through one product, 5.4% through overlap.</small></div>
+    <div class="find" style="--c:var(--bronze)"><div class="tag"><i></i>Magnesium</div><h3>A recent climb in both measures</h3><p>Flat for a decade, then rising since 2013–14. Supplement magnesium only, so the UL applies to products, not food.</p><small>Overlap 11.8% → 15.6% · exceedance 7.1% → 13.7%.</small></div>
+    <div class="find" style="--c:var(--ink)"><div class="tag"><i></i>Niacin</div><h3>The only one that fell</h3><p>It started highest and drifted down, with its largest drop in 2021–23, and is now below iron, vitamin D and magnesium.</p><small>Exceedance 24.1% → 12.3%. Overlap stayed between about 6% and 10%.</small></div>
+    <div class="find" style="--c:var(--slate)"><div class="tag"><i></i>Zinc</div><h3>Quiet for two decades, then a jump</h3><p>Exceedance hovered near 4% until 2017–20 and then more than doubled in the 2021–23 block.</p><small>Exceedance 3.6% → 10.8% · overlap 11.2% → 15.7%.</small></div>
+  </div>
+</section>
+
+
+<section id="heat">
+  <div class="eyebrow">Ingredient by cycle</div>
+  <h2>Where the pressure sits</h2>
+  <div class="controls"><div class="seg" id="heatseg"><button data-m="ov" aria-pressed="true">Multi-product overlap %</button><button data-m="ex" aria-pressed="false">UL exceedance %</button></div></div>
+  <div class="scroll"><table id="heat-t"></table></div>
+  <div class="hleg" id="heat-leg"></div><p style="font-size:.8rem;color:var(--muted);margin-top:6px">Weighted percentages of each ingredient's users.</p>
+</section>
+
+<section id="who">
+  <div class="eyebrow">2021–2023</div>
+  <h2>Who, and how the overlap lines up</h2>
+  <div class="cols">
+    <div>
+      <h3>Who is in the base, and who exceeds</h3>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-top:12px"><svg id="donut" viewBox="0 0 200 200" style="width:100%;max-width:230px;height:auto" role="img" aria-label="Donut of overlap and exceedance combinations"></svg><div id="donutleg" style="width:100%;max-width:340px;font-size:.88rem"></div></div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:8px">Weighted shares of the 2,929 vitamin/mineral users. The second figure is the share of each group above a UL for any of the five ingredients (11.2% against about 46–48%). Of all people above a UL, 15.3% use one product, 23.8% several without overlap and 60.9% several with overlap.</p>
+    </div>
+    <div>
+      <h3>UL exceedance by group</h3>
+      <div class="controls" style="margin:8px 0"><div class="ctl"><label for="barcyc">Survey cycle</label><select id="barcyc"></select></div></div>
+      <svg id="bars" viewBox="0 0 440 390" width="100%" role="img" aria-label="Bar chart of UL exceedance by sex, age and ethnicity"></svg>
+      <p style="font-size:.8rem;color:var(--muted)">Weighted % of vitamin/mineral users above a UL for any of the five ingredients. Groups under 300 adults (▲, paler bars) are less stable.</p>
+    </div>
+  </div>
+</section>
+
+<section id="bottomline">
+  <div class="eyebrow">What it adds up to</div>
+  <h2>The main message</h2>
+  <div class="cols">
+    <div>
+      <p>Supplement use among U.S. adults has kept rising since the late 2000s, and the share of users who combine several products has risen with it. The 2021–23 block, the first collected after the pandemic began, has the highest values for both, but its supplement data were collected differently (see Method and limits).</p>
+      <p>As combinations grow, so does the chance that the labelled daily dose adds up past a Tolerable Upper Intake Level. Person-level exceedance reached 31.7% in 2021–23 after a dip around 2009–12.</p>
+    </div>
+    <div>
+      <p>The rise is driven by different ingredients: vitamin D and zinc through overlap and dose, iron mostly through single products, while niacin declined.</p>
+      <p>A UL is a conservative reference for the general population, not a toxicity threshold. These figures show how often label doses reach it, not how many people are harmed, and they carry no dosing advice.</p>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="eyebrow">Method and limits</div>
+  <h2>How to read these numbers</h2>
+  <div class="cols">
+    <div>
+      <p><b>Population.</b> Adults 20+ in ten NHANES cycle blocks (1999–2020 plus the 2021–23 block). Percentages are survey-weighted; differences were tested with design-based methods.</p>
+      <p><b>Scope.</b> Five ingredients pass both gates: used by at least 30% of vitamin/mineral users in every cycle, and above a UL for more than 5% of users in at least one cycle. They are vitamin D, iron, magnesium, niacin and zinc.</p>
+      <p><b>Cross-check.</b> Weighted use among adults 20+ in 2021–23 is 60.2% here, against 60% (95% CI 57–63) in <a href="https://doi.org/10.1001/jamanetworkopen.2026.19291" target="_blank" rel="noopener">Lam et al., JAMA Network Open, 2026</a>. An earlier version of this analysis showed 34.3% because non-respondents were counted as non-users and the wrong weight was used; the denominator, the weight and the antacid filter were corrected.</p>
+      <p><b>2021–23 caveat.</b> In earlier cycles supplement use was asked in an in-person home interview; in 2021–23 it comes from the dietary phone interview, and estimates use the Dietary Day 1 survey weight (WTDRD1), as CDC specifies. A change in how people answered cannot be separated from a real change in use, so trends that cross into 2021–23 should be read with care. The zinc jump and the highest values all sit in this block.</p>
+    </div>
+    <div>
+      <p><b>Antacids.</b> Products flagged as antacids are excluded from mineral totals in all cycles.</p>
+      <p><b>Overlap</b> means the same ingredient appears in two or more of a person's products. <b>Exceedance</b> means the daily label dose summed over products is above the age-specific UL (NIH ODS).</p>
+      <p><b>Not covered.</b> Children and adolescents, drug–supplement interaction, intake from food, and clinical dosing advice. NHANES has no state-level data, so there is no map. Small groups, such as Other Hispanic in 2003–06, give noisy points.</p>
+      <p>Group views show overlap in any ingredient among vitamin/mineral users; the ingredient view uses overlap within that ingredient.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Dose of Reality · Workintech capstone · Data: CDC/NCHS NHANES dietary supplement files and NIH Office of Dietary Supplements UL tables, processed in BigQuery with dbt. This dashboard compares daily label dose with UL tables and is not health advice.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+var CYC=["1999–02","2003–04","2005–06","2007–08","2009–10","2011–12","2013–14","2015–16","2017–20","2021–23"];
+var COL={red:"#b3202a",bronze:"#9a6b3c",gold:"#c9a227",ink:"#17120f",slate:"#5e6b73"};
+var DS={
+ ing:[
+  {id:"Vitamin D",c:COL.gold,ov:[14.2,14.8,16.2,20.1,21.9,25.3,24.7,25.3,27.7,31.5],ex:[0.0,0.0,0.1,0.5,1.6,4.1,7.0,9.6,10.4,16.5]},
+  {id:"Iron",c:COL.red,ov:[6.6,5.5,7.2,8.0,5.1,6.1,4.3,9.9,6.0,10.1],ex:[8.3,7.4,5.5,8.8,10.1,9.0,12.4,15.3,19.6,17.6]},
+  {id:"Magnesium",c:COL.bronze,ov:[11.8,9.7,10.8,8.7,7.4,10.6,10.1,11.9,13.8,15.6],ex:[7.1,6.5,5.5,6.6,5.0,6.1,9.1,12.7,14.7,13.7]},
+  {id:"Niacin",c:COL.ink,ov:[8.4,9.2,9.3,8.7,5.9,8.9,8.4,8.9,10.2,9.7],ex:[24.1,21.4,22.3,19.3,17.6,20.4,20.4,17.6,18.2,12.3]},
+  {id:"Zinc",c:COL.slate,ov:[11.2,9.6,8.7,9.0,6.3,8.1,7.9,10.2,10.6,15.7],ex:[3.6,3.9,3.8,4.6,3.9,4.3,4.2,3.9,5.1,10.8]}],
+ sex:[
+  {id:"Female",c:COL.red,ov:[41.2,40.9,45.0,41.5,37.8,40.6,40.9,38.8,39.3,44.2],ex:[28.8,22.3,23.8,23.6,21.8,22.6,27.5,26.4,29.5,34.3],n:[2973,1494,1444,1476,1581,1490,1644,1634,2751,1797]},
+  {id:"Male",c:COL.ink,ov:[34.5,37.3,34.1,30.6,28.3,31.4,30.3,32.7,33.6,35.4],ex:[23.5,24.1,25.0,21.1,20.6,21.5,25.7,25.5,26.0,28.0],n:[1911,1046,941,1087,1166,1072,1100,1136,1972,1132]}],
+ age:[
+  {id:"20–34",c:COL.gold,ov:[26.4,30.3,26.5,25.6,18.7,28.8,26.0,25.4,21.7,27.2],ex:[27.7,24.3,25.7,23.2,19.7,20.0,20.1,23.7,22.2,23.5],n:[1168,540,639,385,459,480,524,503,730,330]},
+  {id:"35–49",c:COL.bronze,ov:[36.9,35.6,39.0,30.6,27.9,29.9,32.5,33.2,30.7,34.3],ex:[28.7,22.1,22.5,19.7,18.7,19.8,27.5,23.6,32.9,23.9],n:[1077,499,517,526,631,568,606,589,940,477]},
+  {id:"50–64",c:COL.red,ov:[47.2,43.1,45.7,42.9,40.2,40.1,37.6,38.2,42.6,41.6],ex:[26.1,23.8,24.2,20.1,23.0,23.4,26.2,25.5,25.3,36.4],n:[1082,574,518,740,732,722,762,768,1400,853]},
+  {id:"65+",c:COL.ink,ov:[43.5,48.5,50.3,46.7,43.9,46.4,47.4,44.3,46.3,52.3],ex:[22.5,22.3,25.3,28.6,23.2,24.7,32.2,30.0,31.1,37.9],n:[1557,927,711,912,925,792,852,910,1653,1269]}],
+ eth:[
+  {id:"Mexican American",c:COL.gold,ov:[25.5,26.9,27.9,19.1,25.1,23.9,23.1,30.4,29.6,31.6],ex:[24.4,22.4,24.3,14.9,16.8,19.2,18.7,23.1,27.7,30.3],n:[869,386,349,331,405,165,272,405,429,145]},
+  {id:"Non-Hispanic Black",c:COL.red,ov:[23.6,25.2,29.6,27.3,19.4,27.9,29.6,26.7,28.7,38.5],ex:[24.3,23.1,28.1,19.5,20.9,24.1,23.8,26.5,27.2,30.0],n:[654,352,416,451,423,605,463,519,1133,255]},
+  {id:"Non-Hispanic White",c:COL.ink,ov:[41.0,42.1,42.6,40.2,37.8,40.0,39.8,39.6,40.0,43.0],ex:[27.0,22.7,24.2,24.1,22.1,22.8,28.6,27.1,29.1,32.0],n:[3001,1628,1452,1422,1503,1104,1355,1043,1900,1990]},
+  {id:"Other Hispanic",c:COL.bronze,ov:[33.2,41.2,35.6,26.9,24.6,27.7,24.9,27.7,29.5,25.5],ex:[23.1,19.8,19.0,21.2,21.6,20.1,24.2,22.0,24.2,32.3],n:[198,65,52,250,251,224,217,331,444,243]},
+  {id:"Other incl. multiracial",c:COL.slate,ov:[34.1,27.2,38.2,32.5,22.8,29.7,30.5,29.9,32.9,42.3],ex:[28.4,30.2,22.4,14.6,17.1,16.6,20.0,22.2,24.5,30.6],n:[162,109,116,109,165,464,437,472,817,296]}]
+};
+var VM=[49.4,51.2,51.1,46.3,46.8,48.9,50.9,51.9,53.7,56.2];
+var RAW={any:[52.0,53.8,53.7,48.8,49.6,51.9,53.7,55.8,58.4,60.2],vm:VM,multi:[48.5,49.2,48.4,45.7,43.2,48.5,49.2,51.1,53.4,56.9],ovl:[38.4,39.4,40.5,37.1,33.8,36.9,36.6,36.3,36.9,40.5],exc:[26.6,23.1,24.3,22.6,21.3,22.2,26.8,26.0,28.0,31.7]};
+var BASE="all";
+function toAdults(a){return a.map(function(v,i){return Math.round(v*VM[i])/100})}
+function mkOverall(b){
+  if(b==="all")return [
+   {id:"Any supplement use",c:COL.gold,v:RAW.any},
+   {id:"Vitamin/mineral use",c:"#d9b84a",v:RAW.vm},
+   {id:"2+ vitamin/mineral products",c:COL.bronze,v:toAdults(RAW.multi)},
+   {id:"Ingredient overlap",c:COL.ink,v:toAdults(RAW.ovl)},
+   {id:"UL exceedance, 5 ingredients",c:COL.red,v:toAdults(RAW.exc)}];
+  return [
+   {id:"2+ vitamin/mineral products",c:COL.bronze,v:RAW.multi},
+   {id:"Ingredient overlap",c:COL.ink,v:RAW.ovl},
+   {id:"UL exceedance, 5 ingredients",c:COL.red,v:RAW.exc}]}
+var OVERALL=mkOverall(BASE);
+var MN={ov:"Multi-product overlap %",ex:"UL exceedance %"};
+var NS="http://www.w3.org/2000/svg";
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function $(i){return document.getElementById(i)}
+function f1(v){return v.toFixed(1)}
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- helix ---------- */
+function helix(svg,w,h,turns,phase,sw,rungs){
+  svg.textContent="";var A=w*0.36,cx=w/2,N=120,p1="",p2="";
+  for(var i=0;i<=N;i++){var y=i/N*h,a=i/N*turns*Math.PI*2+phase;
+    p1+=(i?"L":"M")+(cx+A*Math.sin(a)).toFixed(1)+" "+y.toFixed(1);
+    p2+=(i?"L":"M")+(cx-A*Math.sin(a)).toFixed(1)+" "+y.toFixed(1)}
+  for(var r=0;r<rungs;r++){var yy=(r+.5)/rungs*h,aa=(r+.5)/rungs*turns*Math.PI*2+phase,s=Math.sin(aa),c=Math.cos(aa);
+    el("line",{x1:cx-A*s,x2:cx+A*s,y1:yy,y2:yy,stroke:c>0?COL.bronze:COL.gold,"stroke-width":sw*0.7,"stroke-opacity":.25+.55*Math.abs(c)},svg)}
+  el("path",{d:p1,fill:"none",stroke:COL.gold,"stroke-width":sw,"stroke-linecap":"round"},svg);
+  el("path",{d:p2,fill:"none",stroke:COL.red,"stroke-width":sw,"stroke-linecap":"round"},svg);
+}
+var hs=$("hero-helix"),hp=0;
+function drawHelix(){helix(hs,220,380,2.6,hp,5,16)}
+drawHelix();
+if(!reduce){var last=0;(function loop(ts){if(ts-last>40){hp+=.035;drawHelix();last=ts}requestAnimationFrame(loop)})(0)}
+
+/* ---------- story ---------- */
+var STORY=[
+ {t:"1 · Question",big:"If I take several supplements, does the overlap push me past the safe upper limit?",
+  l:["The project started as a personal question.","It became a population study: how common is overlap, and how has it changed?","Behaviour and trends only. No advice, no drug interactions."]},
+ {t:"2 · Data",big:"Ten NHANES survey blocks, 1999 to 2023.",
+  l:["NHANES dietary supplement records: every product an adult reports taking, with label ingredients and amounts.","NIH Office of Dietary Supplements tables for age-specific ULs.","63,537 adults 20+ across ten blocks; 30,847 of them with at least one vitamin or mineral product, built in BigQuery with dbt."]},
+ {t:"3 · Method",big:"Weighted, adult-only, label dose against UL.",
+  l:["Adults 20+. Survey weights and design-based tests.","Daily label dose is summed over products for each ingredient, then compared with the UL.","Overlap = the same ingredient in 2+ products. Antacid products are flagged and excluded.","Base: vitamin/mineral users, 56.2% of all adults."]},
+ {t:"4 · Scope",big:"Five ingredients pass both gates.",
+  l:["Gate 1: used by at least 30% of vitamin/mineral users in every cycle.","Gate 2: above the UL for more than 5% of users in at least one cycle.","Result: vitamin D, iron, magnesium, niacin, zinc."],pills:["Vitamin D","Iron","Magnesium","Niacin","Zinc"]},
+ {t:"5 · Trends",big:"Use rose, multi-product use rose faster, and exceedance followed.",
+  l:["Supplement use: 52.0% → 60.2%. Vitamin/mineral users taking two or more such products: 48.5% → 56.9%.","Person-level exceedance: 26.6% → 31.7%, with a dip around 2009–12.","Over 24 years, 57.8% of people above a UL also had overlap (95% CI 56.2–59.3). In 2021–23, 15.3% of them use only one product."],go:true}];
+var cur=0;
+function drawStory(){
+  var s=$("steps");s.textContent="";
+  STORY.forEach(function(x,i){var b=document.createElement("button");b.textContent=x.t;b.setAttribute("role","tab");b.setAttribute("aria-selected",i===cur);b.onclick=function(){cur=i;drawStory()};s.appendChild(b)});
+  var d=$("stepbody");d.textContent="";var S=STORY[cur];
+  var a=document.createElement("div"),b=document.createElement("div");
+  var big=document.createElement("div");big.className="big";big.textContent=S.big;a.appendChild(big);
+  if(S.pills){var pw=document.createElement("div");pw.style.marginTop="16px";S.pills.forEach(function(p){var e=document.createElement("span");e.className="pill";e.textContent=p;pw.appendChild(e)});a.appendChild(pw)}
+  if(S.go){var g=document.createElement("button");g.className="btn";g.style.marginTop="18px";g.textContent="Play the trends";g.onclick=function(){$("bubbles").scrollIntoView({behavior:"smooth"});setTimeout(function(){seek(0,function(){play()})},500)};a.appendChild(g)}
+  var u=document.createElement("ul");S.l.forEach(function(t){var li=document.createElement("li");li.textContent=t;u.appendChild(li)});b.appendChild(u);
+  d.appendChild(a);d.appendChild(b)}
+drawStory();
+
+/* ---------- bubble chart ---------- */
+var W=900,H=540,M={l:62,r:44,t:20,b:50};
+var st={v:"ing",m:"ov",x:"time",size:"eq",t:9,trail:true,sel:null,playing:false};
+var svg=$("bsvg"),tip=$("tip");
+function setOptions(){st.size=st.v!=="ing"?"n":"eq"}
+function metricOf(d,m,t){var a=Math.floor(t),b=Math.min(9,a+1),f=t-a;return d[m][a]*(1-f)+d[m][b]*f}
+function domain(m){var mx=0,mn=1e9;DS[st.v].forEach(function(d){d[m].forEach(function(v){if(v>mx)mx=v;if(v<mn)mn=v})});
+  var step=st.v==="ing"?5:10;var hi=Math.ceil(mx*1.08/step)*step,lo=st.v==="ing"?0:Math.floor(mn*0.9/step)*step;return[lo,hi]}
+function scales(){
+  var xk=st.x,ym=st.m,yd=domain(ym),xd=xk==="time"?[0,9]:domain(xk);
+  var pw=W-M.l-M.r,ph=H-M.t-M.b;
+  return{xd:xd,yd:yd,X:function(v){return M.l+(v-xd[0])/(xd[1]-xd[0])*pw},Y:function(v){return M.t+ph-(v-yd[0])/(yd[1]-yd[0])*ph}}}
+function xval(d,t){return st.x==="time"?t:metricOf(d,st.x,t)}
+function radius(d,t){
+  if(st.size==="eq")return 20;
+  if(st.size==="n"){var mx=0;DS[st.v].forEach(function(e){e.n.forEach(function(v){if(v>mx)mx=v})});var a=Math.floor(t),b=Math.min(9,a+1),n=d.n[a]*(1-(t-a))+d.n[b]*(t-a);return 9+34*Math.sqrt(n/mx)}
+  var dm=domain(st.size)[1];return 8+30*Math.sqrt(metricOf(d,st.size,t)/dm)}
+function render(){
+  var S=scales(),t=st.t,ci=Math.round(t);
+  svg.textContent="";
+  var g=el("g",{class:"axis"},svg);
+  var yt=5,pw=W-M.l-M.r;
+  for(var i=0;i<=yt;i++){var v=S.yd[0]+(S.yd[1]-S.yd[0])*i/yt,y=S.Y(v);
+    el("line",{x1:M.l,x2:W-M.r,y1:y,y2:y,stroke:"#eee8df"},g);var tx=el("text",{x:M.l-8,y:y+4,"text-anchor":"end"},g);tx.textContent=Math.round(v)+"%"}
+  if(st.x==="time"){CYC.forEach(function(c,i){var x=S.X(i);var tx=el("text",{x:x,y:H-M.b+18,"text-anchor":"middle"},g);tx.textContent=c;el("line",{x1:x,x2:x,y1:H-M.b,y2:H-M.b+5,stroke:"#bdb4a8"},g)})}
+  else{for(var j=0;j<=5;j++){var xv=S.xd[0]+(S.xd[1]-S.xd[0])*j/5,x=S.X(xv);el("line",{x1:x,x2:x,y1:M.t,y2:H-M.b,stroke:"#f1ece4"},g);var t2=el("text",{x:x,y:H-M.b+18,"text-anchor":"middle"},g);t2.textContent=Math.round(xv)+"%"}}
+  el("line",{x1:M.l,x2:W-M.r,y1:H-M.b,y2:H-M.b,stroke:"#bdb4a8"},g);
+  var ya=el("text",{class:"axtitle",x:14,y:H/2,transform:"rotate(-90 14 "+H/2+")","text-anchor":"middle"},svg);ya.textContent=MN[st.m];
+  var xa=el("text",{class:"axtitle",x:(M.l+W-M.r)/2,y:H-8,"text-anchor":"middle"},svg);xa.textContent=st.x==="time"?"Survey cycle":MN[st.x];
+  var wm=el("text",{x:W-M.r-8,y:M.t+84,"text-anchor":"end","font-family":"Fraunces, Georgia, serif","font-size":"84","font-weight":"700",fill:"#c9a227","fill-opacity":".16"},svg);wm.textContent=CYC[ci];
+  var data=DS[st.v];
+  /* trails */
+  if(st.trail)data.forEach(function(d){
+    var pts=[],k;for(k=0;k<=Math.floor(t);k++)pts.push([S.X(xval(d,k)),S.Y(d[st.m][k])]);
+    if(t>Math.floor(t))pts.push([S.X(xval(d,t)),S.Y(metricOf(d,st.m,t))]);
+    if(pts.length>1)el("polyline",{points:pts.map(function(p){return p.join(",")}).join(" "),fill:"none",stroke:d.c,"stroke-width":1.6,"stroke-opacity":st.sel&&st.sel!==d.id?.12:.5},svg);
+    pts.slice(0,-1).forEach(function(p,i){el("circle",{cx:p[0],cy:p[1],r:2.2,fill:d.c,"fill-opacity":.45},svg)})});
+  /* bubbles, largest first */
+  var order=data.slice().sort(function(a,b){return radius(b,t)-radius(a,t)});
+  var LY={},placed=[];
+  order.map(function(d){var r0=radius(d,t),cy0=S.Y(metricOf(d,st.m,t));return {id:d.id,x:S.X(xval(d,t)),y:cy0-r0-6,w:d.id.length*6.6+6}})
+   .sort(function(a,b){return b.y-a.y}).forEach(function(q){
+     var again=true,n=0;while(again&&n<40){again=false;n++;placed.forEach(function(o){if(Math.abs(o.x-q.x)<(o.w+q.w)/2&&Math.abs(o.y-q.y)<13){q.y=o.y-13;again=true}})}
+     if(q.y<12)q.y=12;placed.push(q);LY[q.id]=q.y});
+  order.forEach(function(d){
+    var cx=S.X(xval(d,t)),cy=S.Y(metricOf(d,st.m,t)),r=radius(d,t);
+    var g2=el("g",{class:"bub",tabindex:0,"data-id":d.id},svg);
+    el("circle",{cx:cx,cy:cy,r:r,fill:d.c,"fill-opacity":st.sel&&st.sel!==d.id?.18:.82,stroke:"#fff","stroke-width":2},g2);
+    var lab=el("text",{x:cx,y:LY[d.id],"text-anchor":"middle"},g2);lab.textContent=d.id;
+    g2.addEventListener("mousemove",function(e){showTip(e,d)});g2.addEventListener("mouseleave",function(){tip.style.opacity=0});
+    g2.addEventListener("click",function(){st.sel=st.sel===d.id?null:d.id;render()});
+    g2.addEventListener("keydown",function(e){if(e.key==="Enter"){st.sel=st.sel===d.id?null:d.id;render()}})});
+  $("slider").value=t;
+  Array.prototype.forEach.call($("ticks").children,function(b,i){b.classList.toggle("on",i===ci)});
+  readout();
+}
+function showTip(e,d){var t=st.t,ci=Math.round(t),r=$("stage").getBoundingClientRect();
+  var s="<b>"+d.id+"</b> · "+CYC[ci]+"<br>Overlap "+f1(d.ov[ci])+"% · Exceedance "+f1(d.ex[ci])+"%"+(d.n?"<br>n = "+d.n[ci].toLocaleString("en-US")+(d.n[ci]<300?" (small sample)":""):"");
+  tip.innerHTML="";tip.insertAdjacentHTML("beforeend",s);
+  var x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x>r.width-250)x=e.clientX-r.left-250;tip.style.left=x+"px";tip.style.top=y+"px";tip.style.opacity=1}
+function readout(){
+  var ci=Math.round(st.t),box=$("readout");box.textContent="";
+  var rows=DS[st.v].slice().sort(function(a,b){return b[st.m][ci]-a[st.m][ci]}),n=rows.length;
+  box.className="readout c"+(n<=2?n:(n===4?2:3));
+  rows.forEach(function(d){
+    var r=document.createElement("div");r.className="ro"+(st.sel===d.id?" sel":"");
+    var l=document.createElement("span"),i=document.createElement("i");l.className="nm";i.style.background=d.c;l.appendChild(i);l.appendChild(document.createTextNode(d.id));
+    var v=document.createElement("span");v.className="v";v.textContent=f1(d[st.m][ci])+"%";
+    var dl=document.createElement("span");dl.className="dl";var df=d[st.m][9]-d[st.m][0];dl.textContent=(df>=0?"+":"")+f1(df)+" points since 1999–2002";
+    r.appendChild(l);r.appendChild(v);r.appendChild(dl);r.onclick=function(){st.sel=st.sel===d.id?null:d.id;render()};box.appendChild(r)})}
+function noteText(){
+  $("bnote").textContent=st.v==="ing"?"Ingredient view: percentages are shares of that ingredient's own users (weighted). Overlap means the ingredient is in two or more products; exceedance means the summed label dose is above the adult UL.":
+   "Group view: percentages are shares of vitamin/mineral users in the group (weighted). Overlap is in any ingredient; exceedance is above the UL for any of the five ingredients. Bubble size shows how many adults the point rests on, so small bubbles are less reliable."}
+/* animation */
+var raf=null,lastT=0;
+function play(){if(st.t>=8.99)st.t=0;st.playing=true;$("playicon").textContent="❚❚";$("playtxt").textContent="Pause";lastT=0;
+  if(reduce){st.t=9;stop();render();return}
+  raf=requestAnimationFrame(tick)}
+function stop(){st.playing=false;$("playicon").textContent="▶";$("playtxt").textContent="Play";if(raf)cancelAnimationFrame(raf);raf=null}
+function tick(ts){if(!st.playing)return;if(!lastT)lastT=ts;var dt=(ts-lastT)/1000;lastT=ts;
+  st.t=Math.min(9,st.t+dt*parseFloat($("spd").value));render();
+  if(st.t>=9){stop();return}raf=requestAnimationFrame(tick)}
+function seek(i,cb){stop();var from=st.t,t0=null;(function s(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/600);st.t=from+(i-from)*(1-Math.pow(1-p,3));render();if(p<1)requestAnimationFrame(s);else if(cb)cb()})(performance.now())}
+$("play").onclick=function(){st.playing?stop():play()};
+$("slider").oninput=function(){stop();st.t=parseFloat(this.value);render()};
+CYC.forEach(function(c,i){var b=document.createElement("button");b.textContent=c.replace("–","–");b.onclick=function(){seek(i)};$("ticks").appendChild(b)});
+function bindSeg(id,attr,fn){Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){b.onclick=function(){Array.prototype.forEach.call($(id).querySelectorAll("button"),function(o){o.setAttribute("aria-pressed",o===b)});fn(b.getAttribute(attr))}})}
+bindSeg("viewseg","data-v",function(v){st.v=v;st.sel=null;setOptions();noteText();render()});
+bindSeg("metseg","data-m",function(m){st.m=m;render()});
+$("trail").onclick=function(){st.trail=!st.trail;this.setAttribute("aria-pressed",st.trail);render()};
+setOptions();noteText();render();
+
+/* ---------- overall lines ---------- */
+var on={};mkOverall("all").forEach(function(o){on[o.id]=true});
+function lines(){
+  var s=$("lsvg");s.textContent="";var LW=900,LH=340,m={l:50,r:40,t:14,b:36},pw=LW-m.l-m.r,ph=LH-m.t-m.b;
+  function X(i){return m.l+i/9*pw}function Y(v){return m.t+ph-v/70*ph}
+  for(var g=0;g<=70;g+=10){el("line",{x1:m.l,x2:LW-m.r,y1:Y(g),y2:Y(g),stroke:"#eee8df"},s);var t=el("text",{x:m.l-8,y:Y(g)+4,"text-anchor":"end","font-size":11,"font-family":"IBM Plex Mono, monospace",fill:"#6b625b"},s);t.textContent=g+"%"}
+  CYC.forEach(function(c,i){var t=el("text",{x:X(i),y:LH-12,"text-anchor":"middle","font-size":10.5,"font-family":"IBM Plex Mono, monospace",fill:"#6b625b"},s);t.textContent=c});
+  OVERALL.forEach(function(o){if(!on[o.id])return;
+    el("path",{d:o.v.map(function(v,i){return(i?"L":"M")+X(i)+" "+Y(v)}).join(""),fill:"none",stroke:o.c,"stroke-width":2.6,"stroke-linejoin":"round"},s);
+    o.v.forEach(function(v,i){var c=el("circle",{cx:X(i),cy:Y(v),r:i===0||i===9?5:3,fill:o.c,stroke:"#fff","stroke-width":1.5},s);c.addEventListener("mouseenter",function(e){var r=s.parentNode.getBoundingClientRect(),tp=$("tip2");tp.textContent=o.id+" · "+CYC[i]+": "+f1(v)+"%";tp.style.left=Math.min(r.width-220,e.clientX-r.left+10)+"px";tp.style.top=(e.clientY-r.top-34)+"px";tp.style.opacity=1});c.addEventListener("mouseleave",function(){$("tip2").style.opacity=0})});
+    });
+  var ends=OVERALL.filter(function(o){return on[o.id]}).map(function(o){return {o:o,y:Y(o.v[9])-10}}).sort(function(a,b){return a.y-b.y});
+  for(var k=1;k<ends.length;k++){if(ends[k].y-ends[k-1].y<15)ends[k].y=ends[k-1].y+15}
+  ends.forEach(function(e){var l=el("text",{x:X(9)-6,y:e.y,"text-anchor":"end","font-size":12,"font-weight":700,"font-family":"DM Sans, sans-serif",fill:e.o.c},s);l.textContent=f1(e.o.v[9])+"%"})}
+function buildLeg(){var L=$("lineleg");L.textContent="";OVERALL.forEach(function(o){var b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed",String(on[o.id]));var i=document.createElement("i");i.style.background=o.c;b.appendChild(i);b.appendChild(document.createTextNode(o.id));b.onclick=function(){on[o.id]=!on[o.id];b.setAttribute("aria-pressed",on[o.id]);lines()};L.appendChild(b)})}
+bindSeg("baseseg","data-b",function(b){BASE=b;OVERALL=mkOverall(b);buildLeg();lines()});
+buildLeg();lines();
+
+/* ---------- heatmap ---------- */
+var hm="ov";
+function heat(){
+  var t=$("heat-t");t.textContent="";var h=document.createElement("tr");var th=document.createElement("th");th.textContent="Ingredient";h.appendChild(th);
+  CYC.forEach(function(c){var x=document.createElement("th");x.textContent=c;h.appendChild(x)});t.appendChild(h);
+  var mx=0;DS.ing.forEach(function(d){d[hm].forEach(function(v){if(v>mx)mx=v})});
+  DS.ing.forEach(function(d){var r=document.createElement("tr");var n=document.createElement("td");n.textContent=d.id;r.appendChild(n);var pk=Math.max.apply(null,d[hm]);
+    d[hm].forEach(function(v){var td=document.createElement("td");td.textContent=f1(v);var a=Math.pow(v/mx,.8);if(v===pk){td.style.background="#b3202a";td.style.color="#fff";td.style.fontWeight="700"}else{td.style.background="rgba(201,162,39,"+(0.07+a*0.5).toFixed(2)+")";td.style.color="#17120f"}r.appendChild(td)});t.appendChild(r)});
+$("heat-leg").innerHTML='<span>Share of users</span><span>0%</span><i class="hbar"></i><span>'+f1(mx)+'%</span><i class="hpk"></i><span>peak cycle of each ingredient</span>'}
+bindSeg("heatseg","data-m",function(m){hm=m;heat()});heat();
+
+/* ---------- donut ---------- */
+(function(){
+  var seg=[["One product",43.1,"#d9d2c8","11.2%"],["Several products, no overlap",16.4,COL.gold,"45.9%"],["Several products, overlap",40.5,COL.red,"47.6%"]],tot=100,a0=-Math.PI/2,s=$("donut"),R=84,r=54,cx=100,cy=100;
+  seg.forEach(function(x){var a1=a0+x[1]/tot*Math.PI*2,lg=a1-a0>Math.PI?1:0;
+    var p=["M",cx+R*Math.cos(a0),cy+R*Math.sin(a0),"A",R,R,0,lg,1,cx+R*Math.cos(a1),cy+R*Math.sin(a1),"L",cx+r*Math.cos(a1),cy+r*Math.sin(a1),"A",r,r,0,lg,0,cx+r*Math.cos(a0),cy+r*Math.sin(a0),"Z"].join(" ");
+    el("path",{d:p,fill:x[2],stroke:"#fff","stroke-width":2},s);a0=a1});
+  var t1=el("text",{x:100,y:99,"text-anchor":"middle","font-family":"Fraunces, serif","font-size":22,"font-weight":600,fill:"#17120f"},s);t1.textContent="2,929";
+  var t2=el("text",{x:100,y:116,"text-anchor":"middle","font-size":9,"font-family":"IBM Plex Mono, monospace",fill:"#6b625b"},s);t2.textContent="vit/min users";
+  var L=$("donutleg");seg.forEach(function(x){var d=document.createElement("div");d.className="ro";d.style.cursor="default";var a=document.createElement("span"),i=document.createElement("i");i.style.background=x[2];a.appendChild(i);a.appendChild(document.createTextNode(x[0]));var v=document.createElement("span");v.className="v";v.textContent=x[1].toFixed(1)+"% · "+x[3]+" above UL";d.appendChild(a);d.appendChild(v);L.appendChild(d)})})();
+
+/* ---------- bars ---------- */
+(function(){
+  var sel=$("barcyc");CYC.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c;sel.appendChild(o)});sel.value=9;
+  var TONES={age:["#e6cf7a","#d6b648","#c9a227","#8f7016"],eth:["#e7a1a6","#d3626b","#b3202a","#7d1219","#4d0b10"],sex:["#17120f","#8a837c"]};
+  var TIT={age:"Age",eth:"Ethnicity",sex:"Sex"};
+  function draw(){var ci=parseInt(sel.value,10),s=$("bars");s.textContent="";var y=4,lw=160,bw=210,rh=25;
+    ["age","eth","sex"].forEach(function(k){
+      var h=el("text",{x:0,y:y+15,"font-family":"Fraunces, Georgia, serif","font-size":17,"font-weight":600,fill:"#17120f"},s);h.textContent=TIT[k];
+      el("line",{x1:0,x2:440,y1:y+22,y2:y+22,stroke:"#e9e2d8"},s);y+=28;
+      DS[k].forEach(function(d,i){var v=d.ex[ci],n=d.n[ci],small=n<300,w=v/45*bw;
+        var t=el("text",{x:lw-8,y:y+15,"text-anchor":"end","font-size":11.5,"font-family":"DM Sans, sans-serif",fill:"#17120f"},s);t.textContent=d.id;
+        el("rect",{x:lw,y:y+2,width:w,height:17,fill:TONES[k][i],"fill-opacity":small?.55:1},s);
+        var vt=el("text",{x:lw+w+6,y:y+15,"font-size":11,"font-family":"IBM Plex Mono, monospace",fill:"#17120f"},s);vt.textContent=f1(v)+"%"+(small?"  n="+n+" ▲":"");
+        y+=rh});y+=10})}
+  sel.onchange=draw;draw()})();
+})();
+</script>

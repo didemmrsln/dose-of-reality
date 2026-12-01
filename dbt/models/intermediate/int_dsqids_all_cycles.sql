@@ -1,6 +1,8 @@
 {{ config(materialized='view') }}
 
--- TUM 10 cycle blogunun supplement kullanim verilerini birlestirir.
+-- Combines supplement use across all ten survey blocks.
+-- Antacid products are excluded in EVERY cycle (stg_antacid_keys anti-join below;
+-- 2021-23 antacids are removed in the stg_dsqids_l branch).
 -- Tum eski cycle'lar (1999-2010) 'legacy' id_system (DSDSUPID) kullanir.
 
 with unified as (
@@ -60,10 +62,9 @@ with unified as (
            days_used_30d, '2021-2023' as cycle, 'current' as id_system
     from {{ ref('stg_dsqids_l') }}
     -- DSQIDS_L supplement + antacid kayitlarini birlikte tasir (DSDANTA).
-    -- Supplement kayitlarinda DSDANTA = SAS sifiri (5.4e-79, tam 0 DEGIL); antacid:
-    -- 1 = supplement ile (5 kayit), 2 = ilacla birlikte (909 kayit). Yalnizca
-    -- supplement sayilir: float esitligi yerine < 1 ile karsilastirilir.
-    where coalesce(antacid_flag, 0) < 1
+    -- Yalnizca supplement sayilir: ilacla birlikte raporlanan antacid'ler
+    -- (DSDANTA=2, ~909 kayit) ve supplement ile raporlananlar (=1) cikarilir.
+    where antacid_flag = 0
 
 ),
 
@@ -92,4 +93,15 @@ with_dspi_key as (
 
 )
 
-select * from with_dspi_key
+select w.*
+from with_dspi_key as w
+left join {{ ref('stg_antacid_keys') }} as k
+    on w.cycle = k.cycle
+   and cast(w.seqn as int64) = k.seqn
+   and w.raw_product_id = k.product_id
+where k.seqn is null
+-- adults only: keep rows of people present in the (adult) demographic model
+and exists (
+    select 1 from {{ ref('int_demo_all_cycles') }} as d
+    where d.seqn = w.seqn and d.cycle = w.cycle
+)

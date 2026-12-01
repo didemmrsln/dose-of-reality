@@ -1,5 +1,8 @@
 {{ config(materialized='view') }}
 
+-- ADULT SCOPE: the study reports adults aged 20 and over (var min_age, default 20).
+-- Child and adolescent rows are dropped here, once, so every model downstream is adult-only.
+
 -- TUM 10 cycle blogunun demografik verilerini birlestirir.
 -- Toplam sure = 23.2 yil (1999-2002=4, 2003-2004=2, 2005-2006=2,
 -- 2007-2008=2, 2009-2010=2, 2011-2012=2, 2013-2014=2, 2015-2016=2,
@@ -17,8 +20,9 @@
 -- diyet mulakatinda toplandi (CDC Data Brief 561). CDC bu cycle icin Dietary
 -- Day 1 agirligi (WTDRD1, DSQTOT_L) kullanir; telefonu tamamlamayanlarin
 -- supplement verisi YOKTUR -> has_supplement_data = false, kullanim paydasindan
--- cikarilir ("kullanmiyor" sayilmaz). Veri varligi = DSQTOT_L'de DSDCOUNT dolu
--- (kullanmayanlarda DSDCOUNT ~0 = 5.4e-79, SAS sifiri; veri olmayanlarda NULL).
+-- cikarilir ("kullanmiyor" sayilmaz).
+
+with all_ages as (
 
 select seqn, age_years, gender_code, gender, ethnicity_code_v1, ethnicity_v1,
        ethnicity_code_v3, ethnicity_v3, interview_weight, exam_weight,
@@ -144,10 +148,14 @@ select d.seqn, d.age_years, d.gender_code, d.gender, d.ethnicity_code_v1, d.ethn
        d.ethnicity_code_v3, d.ethnicity_v3, d.interview_weight, d.exam_weight,
        d.survey_stratum, d.survey_psu, d.income_poverty_ratio, '2021-2023' as cycle,
        2.0 as cycle_duration_years,
-       -- 2021-23: supplement analizleri WTDRD1 ile birlestirilir (telefon diyet mulakati)
-       coalesce(t.dietary_weight, d.interview_weight) * (2.0 / 23.2) as combined_interview_weight,
+       d.interview_weight * (2.0 / 23.2) as combined_interview_weight,
        d.exam_weight * (2.0 / 23.2) as combined_exam_weight,
        t.dietary_weight as supplement_weight,
-       (t.seqn is not null and t.total_supplements_used is not null and t.dietary_weight > 0) as has_supplement_data
+       (t.seqn is not null and t.dietary_weight > 0) as has_supplement_data
 from {{ ref('stg_demo_l') }} as d
 left join {{ ref('stg_dsqtot_l') }} as t on d.seqn = t.seqn
+
+)
+
+select * from all_ages
+where age_years >= {{ var('min_age', 20) }}
