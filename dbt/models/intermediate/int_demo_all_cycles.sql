@@ -148,10 +148,11 @@ select d.seqn, d.age_years, d.gender_code, d.gender, d.ethnicity_code_v1, d.ethn
        d.ethnicity_code_v3, d.ethnicity_v3, d.interview_weight, d.exam_weight,
        d.survey_stratum, d.survey_psu, d.income_poverty_ratio, '2021-2023' as cycle,
        2.0 as cycle_duration_years,
-       d.interview_weight * (2.0 / 23.2) as combined_interview_weight,
+       -- 2021-23: supplement analyses use WTDRD1 (phone dietary interview weight)
+       coalesce(t.dietary_weight, d.interview_weight) * (2.0 / 23.2) as combined_interview_weight,
        d.exam_weight * (2.0 / 23.2) as combined_exam_weight,
        t.dietary_weight as supplement_weight,
-       (t.seqn is not null and t.dietary_weight > 0) as has_supplement_data
+       (t.seqn is not null and t.total_supplements_used is not null and t.dietary_weight > 0) as has_supplement_data
 from {{ ref('stg_demo_l') }} as d
 left join {{ ref('stg_dsqtot_l') }} as t on d.seqn = t.seqn
 
