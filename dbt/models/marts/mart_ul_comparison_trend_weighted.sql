@@ -1,38 +1,12 @@
 {{ config(materialized='table') }}
 
--- Cycle + ingredient bazinda AGIRLIKLI UL asim orani
-
-with aggregated as (
-    select
-        seqn, cycle, ingredient_name, category, ul_value_mcg, has_ul_defined,
-        sum(case when unit_convertible then quantity_mcg else 0 end) as total_quantity_mcg
-    from {{ ref('int_ingredients_with_ul_all_cycles') }}
-    group by seqn, cycle, ingredient_name, category, ul_value_mcg, has_ul_defined
-),
-
-with_exceeds as (
-    select
-        a.*,
-        d.supplement_weight,
-        case
-            when has_ul_defined and total_quantity_mcg > ul_value_mcg then true
-            when has_ul_defined then false
-            else null
-        end as exceeds_ul
-    from aggregated a
-    left join {{ ref('int_demo_all_cycles') }} d
-        on a.seqn = d.seqn and a.cycle = d.cycle
-)
+-- Share of each ingredient's users (weighted) above the age-specific UL, per block.
+-- Study ingredients: vitamin D 0.0 -> 16.5, iron 8.3 -> 17.6 (peak 19.6), magnesium 7.1 -> 13.7,
+-- niacin 24.1 -> 12.3, zinc 3.6 -> 10.8 (1999-02 -> 2021-23).
 
 select
-    cycle,
-    ingredient_name,
-    category,
-    round(
-        sum(case when exceeds_ul then supplement_weight else 0 end)
-        / sum(supplement_weight) * 100, 1
-    ) as asim_yuzdesi_agirlikli
-
-from with_exceeds
+    cycle, ingredient_name,
+    round(100 * sum(if(exceeds_ul, supplement_weight, 0)) / sum(supplement_weight), 1) as asim_yuzdesi_agirlikli
+from {{ ref('person_ingredient_flags') }}
 where has_ul_defined
-group by cycle, ingredient_name, category
+group by 1, 2

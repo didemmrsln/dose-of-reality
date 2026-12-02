@@ -1,5 +1,7 @@
 {{ config(materialized='view') }}
 
+-- Joins each ingredient row to the age-specific UL for the person's age.
+
 select
     norm.seqn, norm.cycle, norm.product_id, norm.product_name,
     norm.age_years, norm.gender, norm.ethnicity_v1, norm.ethnicity_v3,
@@ -19,3 +21,5 @@ select
 from {{ ref('int_ingredients_normalized_all_cycles') }} as norm
 left join {{ ref('stg_ul_reference') }} as ul
     on norm.ingredient_name = ul.ingredient_name
+   and norm.age_years >= ul.age_min
+   and norm.age_years < ul.age_max

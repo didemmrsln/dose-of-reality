@@ -1,46 +1,43 @@
-# dbt project: NHANES dietary supplement analysis
+# dbt project — Dose of Reality
 
-Models for the *Dose of Reality* analysis (NHANES 1999–2023, BigQuery project
-`dose-of-reality-506713`, location EU). Raw tables live in `nhanes_raw`; every model below is built into
-`nhanes_dbt`.
+BigQuery project `dose-of-reality-506713`. Raw NHANES tables live in dataset `nhanes_raw`.
 
-## Layers
+## Lineage
 
-| Layer | Models | Purpose |
+```
+nhanes_raw ──► staging (stg_*)            column cleanup per survey block, antacid keys,
+                                          age-specific UL table, vitamin A carotene share
+          └──► intermediate (int_*)       one row per person-product-ingredient across ten blocks
+                                          (adults only, antacids removed in every cycle,
+                                          units converted, UL joined by age)
+          └──► marts                      person_ingredient_flags, mart_person_level (analysis table),
+                                          headline / trend / dashboard marts
+```
+
+## Key models
+
+| Model | Grain | Purpose |
 |---|---|---|
-| `staging/` | `stg_demo_*`, `stg_dsqids_*`, `stg_dsqtot_*`, `stg_dspi`, `stg_dsii`, `stg_dsbi`, `stg_ul_reference` | One view per raw NHANES file, columns renamed and decoded |
-| `intermediate/` | `int_demo_all_cycles`, `int_dsqids_all_cycles`, `int_supplement_ingredients*`, `int_ingredients_normalized*`, `int_ingredients_with_ul*` | Union of the 10 cycle blocks, product-ID crosswalk, unit standardisation, UL join |
-| `marts/` | `mart_usage_trend*`, `mart_ingredient_overlap*`, `mart_ul_comparison*`, `mart_ul_source_breakdown_trend`, `mart_dashboard_usage`, `mart_dashboard_ingredient` | Analysis-ready tables (12 tables, 45 views in total) |
+| `int_demo_all_cycles` | person | Demographics, weights; adults only (`var min_age`, default 20) |
+| `int_dsqids_all_cycles` | person-product | Product rows; antacids excluded in every cycle |
+| `int_ingredients_with_ul_all_cycles` | person-product-ingredient | Quantity in mcg joined to the age-specific UL |
+| `person_ingredient_flags` | person-ingredient | `has_overlap`, `exceeds_ul`, `is_study_ingredient` |
+| `mart_person_level` | person | `any_overlap`, `any_exceeds` (five ingredients); input of the notebook statistics |
+| `mart_headline_person_level` | block | Headline shares; checked by `tests/assert_headline_2021_23.sql` |
 
-## Weights and denominators (important)
-
-`int_demo_all_cycles` exposes two columns that every usage / overlap / exceedance model relies on:
-
-- `supplement_weight` — 1999–2020: `WTINT2YR` (`WTINT4YR` for 1999–2002); 2021–2023: `WTDRD1` (Dietary Day 1).
-- `has_supplement_data` — 1999–2020: always `true`; 2021–2023: `DSDCOUNT` is populated in `DSQTOT_L`
-  (6,754 of 11,933 participants). Usage rates use only people with `has_supplement_data`.
-
-Why: in 2021–2023 the 30-day supplement data was collected in a telephone dietary interview, not in the
-household interview. See [`../docs/nhanes_combining_cycles_kurali.md`](../docs/nhanes_combining_cycles_kurali.md).
-
-`int_dsqids_all_cycles` also drops antacid records for 2021–2023 (`DSDANTA` ≥ 1); supplement records carry the
-SAS zero (5.4e-79) in that column, so the filter is `coalesce(antacid_flag, 0) < 1`.
-
-## Running
-
-Profile name `dose_of_reality` (BigQuery, `oauth`, dataset `nhanes_dbt`). From the `dbt/` folder:
+## Run
 
 ```bash
-dbt debug
+cd dbt
 dbt run
+dbt test
 ```
 
-Expected result: `PASS=57` (12 table models, 45 views). Sanity check after a run:
+`dbt test` includes a check that the 2021–23 headline shares stay at 40.5% overlap and 31.7% above a UL,
+and that no one under 20 reaches the analysis table.
 
-```sql
-select countif(has_supplement_data) from `nhanes_dbt.int_demo_all_cycles` where cycle = '2021-2023'; -- 6754
-select kullanim_yuzdesi_agirlikli_20plus from `nhanes_dbt.mart_usage_trend_weighted` where cycle = '2021-2023'; -- 60.2
-```
+## Notes
 
-Table and column names inside the marts are partly Turkish (`kullanim_yuzdesi`, `cakisma_yuzdesi`, ...);
-they are kept for compatibility with existing notebooks and dashboard sources.
+- Metric definitions: [`../docs/metric_definitions.md`](../docs/metric_definitions.md).
+- 2021–23 supplement data come from the phone dietary interview, so people without it are
+  excluded from the denominator (`has_supplement_data`) and the weight is WTDRD1.
