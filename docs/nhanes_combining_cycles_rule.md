@@ -22,25 +22,40 @@ https://wwwn.cdc.gov/nchs/nhanes/tutorials/weighting.aspx
 
 ## Formula applied
 
-combined_weight = (cycle_duration / total_duration) * cycle's_own_2year_weight
+combined_weight = (block_duration / 23.2) * block's_own_weight
 
-| Cycle | Duration (years) |
+The ten survey blocks span 23.2 years in total:
+
+| Block | Duration (years) |
 |---|---|
+| 1999-2002 (two cycles, 4-year weight) | 4.0 |
+| 2003-2004 | 2.0 |
+| 2005-2006 | 2.0 |
+| 2007-2008 | 2.0 |
+| 2009-2010 | 2.0 |
 | 2011-2012 | 2.0 |
 | 2013-2014 | 2.0 |
 | 2015-2016 | 2.0 |
-| 2017-2020 | 3.2 |
+| 2017-2020 (pre-pandemic) | 3.2 |
 | 2021-2023 | 2.0 |
-| Total | 11.2 |
+| Total | 23.2 |
 
 Implementation: `int_demo_all_cycles.sql` (`combined_interview_weight` and
 `combined_exam_weight` columns).
 
-## Important note
+## Which weight is used where
 
-The `combined_*` weights are used only to summarise all of 2011-2023 as a single
-cross-section. For trend analysis (comparison across cycles), each cycle's OWN
-original weight must be used.
+- **Per-block estimates and trend charts** (every `mart_*` percentage by block:
+  usage, overlap, above-UL, dashboard tables) use each block's OWN weight
+  (`supplement_weight`). Within one block the rescaling factor cancels out, so
+  the percentage is the same either way, and each block stays a stand-alone
+  cross-section.
+- **Pooled estimates and tests across blocks** (for example the design-based trend
+  tests and the 24-year pooled share of overlap among people above a UL) use
+  `combined_interview_weight`, i.e. the duration-scaled weight. `mart_person_level`
+  exposes it for the notebook.
+- Never use `combined_*` weights to compare blocks with each other by their raw
+  weighted counts: they describe the average over the whole 23.2-year period.
 
 ## 2021-2023 supplement data: different weight and denominator (CORRECTION)
 
