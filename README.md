@@ -70,6 +70,16 @@ notebooks/     analysis notebook
 docs/          metric definitions, notes, dashboard and presentation pages
 ```
 
+## Part 2: the RAG layer
+
+The follow-up question, whether supplements help or get in each other's way, is answered by a RAG built only on verified studies.
+
+- Code and docs: https://github.com/didemmrsln/dose-of-reality-rag-showcase
+- Project page (open Dose of Reality, then the RAG tab): https://didemarslanyenihayat.ai.studio
+- Live question page: https://dose-of-reality.streamlit.app
+
+Not health advice.
+
 ---
 
 Didem Arslan Yenihayat · Workintech Data Science Bootcamp capstone, 2026
