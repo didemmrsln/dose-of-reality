@@ -78,8 +78,23 @@ The follow-up question, whether supplements help or get in each other's way, is 
 - Project page (open Dose of Reality, then the RAG tab): https://didemarslanyenihayat.ai.studio
 - Live question page: https://dose-of-reality.streamlit.app
 
-Not health advice.
 
+## Part 3: Serving the answers (live chatbot)
+
+Part 2 built a library of verified studies and a RAG system that answers only from it. Part 3 makes that system usable: a small web page where you pick a question about a supplement pair and get a sourced answer, in English or Turkish.
+
+This is a first version. It covers four supplement pairs. Your own question is checked by code first: it needs exactly two ingredients the library knows, otherwise the answer is "out of scope". Counts ("N primary studies and M reviews reported…") are computed by code, and an optional plain-words version written by a language model is checked by a guard that falls back to the code-written answer if anything does not match.
+
+**Limits, stated plainly.** The free hosting sleeps when idle, so the first request can take a while. Plain-words versions are capped at 30 a day across all visitors. Questions are logged temporarily, without IP address or user ID.
+
+**Deployment and automation.** A FastAPI service in Docker (Render) and a Streamlit page (Streamlit Community Cloud). A daily job already collects candidate studies into a staging area; weekly extraction with two model judges and a monthly human audit are planned.
+
+- Live page: https://dose-of-reality.streamlit.app
+- Code and docs (synthetic demo database): https://github.com/didemmrsln/dose-of-reality-deploy-showcase
+- RAG code: https://github.com/didemmrsln/dose-of-reality-rag-showcase
+- Project page with the full story, video and short report: https://didemarslanyenihayat.ai.studio
+
+A source lookup, not health advice. It checks that answers stay faithful to their sources, not whether the science itself is right.
 ---
 
 Didem Arslan Yenihayat · Workintech Data Science Bootcamp capstone, 2026
